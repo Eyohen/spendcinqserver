@@ -1,6 +1,7 @@
 // controller/generalLedgerController.js
 const db = require('../models');
 const { GeneralLedger, Company } = db;
+const { DEFAULT_TEMPLATE_ID } = require('../seeders/defaultGeneralLedger');
 
 // Get general ledger accounts for a company
 const getGeneralLedger = async (req, res) => {
@@ -34,7 +35,7 @@ const getGeneralLedger = async (req, res) => {
 const getDefaultTemplate = async (req, res) => {
   try {
     const defaultLedger = await GeneralLedger.findAll({
-      where: { isDefault: true, companyId: null },
+      where: { isDefault: true, companyId: DEFAULT_TEMPLATE_ID },
       order: [['accountCode', 'ASC']]
     });
 

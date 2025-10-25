@@ -74,8 +74,9 @@ db.sequelize
   .then(() => {
     console.log(`✅ Database connection established successfully... ${process.env.NODE_ENV}`);
     
-    // Sync database
-    return db.sequelize.sync({ alter: true });
+    // Sync database (using force in development - data will be reset on each restart)
+    // For production, use migrations instead
+    return db.sequelize.sync({ force: process.env.NODE_ENV === 'development' });
   })
   .then(() => {
     console.log('✅ All models synchronized successfully');

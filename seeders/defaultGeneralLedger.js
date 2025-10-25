@@ -2,6 +2,9 @@
 const db = require('../models');
 const { GeneralLedger } = db;
 
+// Special UUID for system default templates (not associated with any company)
+const DEFAULT_TEMPLATE_ID = '00000000-0000-0000-0000-000000000000';
+
 const defaultGeneralLedgerTemplate = [
   // ASSETS (1000-1999)
   { accountCode: '1000', accountName: 'Cash', accountType: 'Asset', accountCategory: 'Current Assets', description: 'Cash on hand and in bank' },
@@ -106,7 +109,7 @@ const seedDefaultGeneralLedger = async () => {
 
     // Check if default template already exists
     const existingCount = await GeneralLedger.count({
-      where: { isDefault: true, companyId: null }
+      where: { isDefault: true, companyId: DEFAULT_TEMPLATE_ID }
     });
 
     if (existingCount > 0) {
@@ -117,7 +120,7 @@ const seedDefaultGeneralLedger = async () => {
     // Prepare data for bulk insert
     const ledgerData = defaultGeneralLedgerTemplate.map(item => ({
       ...item,
-      companyId: null,
+      companyId: DEFAULT_TEMPLATE_ID,
       balance: 0,
       isDefault: true,
       isActive: true
@@ -132,4 +135,4 @@ const seedDefaultGeneralLedger = async () => {
   }
 };
 
-module.exports = { seedDefaultGeneralLedger, defaultGeneralLedgerTemplate };
+module.exports = { seedDefaultGeneralLedger, defaultGeneralLedgerTemplate, DEFAULT_TEMPLATE_ID };

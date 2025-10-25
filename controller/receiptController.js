@@ -1,6 +1,7 @@
 // controller/receiptController.js
 const db = require('../models');
 const { Receipt, Transaction } = db;
+const { uploadToCloudinary } = require('../middleware/cloudinary');
 
 // Upload receipt
 const uploadReceipt = async (req, res) => {
@@ -13,15 +14,21 @@ const uploadReceipt = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Transaction not found' });
     }
 
-    // File should be uploaded via Cloudinary middleware
+    // File should be uploaded via multer middleware
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
     }
 
+    // Upload to Cloudinary
+    const cloudinaryResult = await uploadToCloudinary(req.file.buffer, {
+      folder: 'spendcinq-receipts',
+      resource_type: 'auto'
+    });
+
     const receipt = await Receipt.create({
       transactionId,
       uploadedBy,
-      fileUrl: req.file.path, // Cloudinary URL
+      fileUrl: cloudinaryResult.url,
       fileName: req.file.originalname,
       fileType: req.file.mimetype,
       fileSize: req.file.size,

@@ -18,7 +18,8 @@ module.exports = (sequelize, DataTypes) => {
       });
       Company.hasMany(models.GeneralLedger, {
         foreignKey: 'companyId',
-        as: 'generalLedgers'
+        as: 'generalLedgers',
+        constraints: false // Disable FK constraint to allow special UUID for default templates
       });
       Company.hasOne(models.Subscription, {
         foreignKey: 'companyId',

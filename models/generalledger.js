@@ -6,7 +6,8 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       GeneralLedger.belongsTo(models.Company, {
         foreignKey: 'companyId',
-        as: 'company'
+        as: 'company',
+        constraints: false // Disable foreign key constraint to allow special UUID for defaults
       });
     }
   }
@@ -20,12 +21,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     companyId: {
       type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'Companies',
-        key: 'id'
-      },
-      comment: 'Null for default templates'
+      allowNull: false,
+      comment: 'Use special UUID 00000000-0000-0000-0000-000000000000 for default templates'
     },
     accountCode: {
       type: DataTypes.STRING,

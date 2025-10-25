@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const db = require('../models');
 const { Admin, Company, Subscription, GeneralLedger, ExpenseCategory } = db;
+const { DEFAULT_TEMPLATE_ID } = require('../seeders/defaultGeneralLedger');
 
 const generateToken = (userId, type) => {
   return jwt.sign({ id: userId, type }, process.env.JWT_SECRET, { expiresIn: '30d' });
@@ -100,7 +101,7 @@ const setupGeneralLedger = async (req, res) => {
     if (useTemplate === 'default') {
       // Copy default general ledger template
       const defaultLedgers = await GeneralLedger.findAll({
-        where: { isDefault: true, companyId: null }
+        where: { isDefault: true, companyId: DEFAULT_TEMPLATE_ID }
       });
 
       if (defaultLedgers.length === 0) {
