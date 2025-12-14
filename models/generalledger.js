@@ -58,6 +58,12 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: true,
       defaultValue: 0
     },
+    metadata: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+      defaultValue: {},
+      comment: 'Stores all additional custom fields from uploaded GL files (Report Code, Tax Code, etc.)'
+    },
     isDefault: {
       type: DataTypes.BOOLEAN,
       defaultValue: false,

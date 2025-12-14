@@ -32,6 +32,8 @@ const uploadToCloudinary = (buffer, options = {}) => {
       {
         resource_type: 'auto',
         folder: 'spendcinq-receipts',
+        type: 'upload',  // Ensure public access
+        access_mode: 'public',  // Make files publicly accessible
         ...options
       },
       (error, result) => {

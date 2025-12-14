@@ -219,6 +219,16 @@ const approveTransaction = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Transaction is not pending approval' });
     }
 
+    // Check if approverId is an employee (for foreign key constraint)
+    let validApproverId = null;
+    if (approverId) {
+      const approverEmployee = await Employee.findByPk(approverId);
+      if (approverEmployee) {
+        validApproverId = approverId;
+      }
+      // If not an employee (e.g., admin user), leave as null
+    }
+
     // Update transaction status
     await transaction.update({
       status: 'approved',
@@ -229,7 +239,7 @@ const approveTransaction = async (req, res) => {
     await Approval.update(
       {
         status: 'approved',
-        approverId,
+        approverId: validApproverId,
         comments,
         approvedAt: new Date()
       },
@@ -277,6 +287,16 @@ const rejectTransaction = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Transaction is not pending approval' });
     }
 
+    // Check if approverId is an employee (for foreign key constraint)
+    let validApproverId = null;
+    if (approverId) {
+      const approverEmployee = await Employee.findByPk(approverId);
+      if (approverEmployee) {
+        validApproverId = approverId;
+      }
+      // If not an employee (e.g., admin user), leave as null
+    }
+
     // Update transaction status
     await transaction.update({
       status: 'rejected',
@@ -288,7 +308,7 @@ const rejectTransaction = async (req, res) => {
     await Approval.update(
       {
         status: 'rejected',
-        approverId,
+        approverId: validApproverId,
         comments: rejectionReason,
         approvedAt: new Date()
       },
@@ -367,10 +387,85 @@ const reconcileTransaction = async (req, res) => {
   }
 };
 
+// Update transaction (only allowed for pending transactions)
+const updateTransaction = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      description,
+      amount,
+      merchantName,
+      paymentMethod,
+      transactionDate,
+      categoryId,
+      notes
+    } = req.body;
+
+    const transaction = await Transaction.findByPk(id);
+    if (!transaction) {
+      return res.status(404).json({ success: false, message: 'Transaction not found' });
+    }
+
+    // Only allow editing pending transactions
+    if (transaction.status !== 'pending') {
+      return res.status(400).json({
+        success: false,
+        message: 'Only pending transactions can be edited'
+      });
+    }
+
+    // Update the transaction
+    await transaction.update({
+      description: description || transaction.description,
+      amount: amount || transaction.amount,
+      merchantName: merchantName !== undefined ? merchantName : transaction.merchantName,
+      paymentMethod: paymentMethod || transaction.paymentMethod,
+      transactionDate: transactionDate || transaction.transactionDate,
+      categoryId: categoryId !== undefined ? categoryId : transaction.categoryId,
+      notes: notes !== undefined ? notes : transaction.notes
+    });
+
+    // Fetch updated transaction with associations
+    const updatedTransaction = await Transaction.findByPk(id, {
+      include: [
+        {
+          model: Employee,
+          as: 'employee',
+          attributes: ['id', 'firstName', 'lastName', 'email', 'employeeId']
+        },
+        {
+          model: Department,
+          as: 'department',
+          attributes: ['id', 'name']
+        },
+        {
+          model: ExpenseCategory,
+          as: 'category',
+          attributes: ['id', 'name', 'icon', 'color']
+        },
+        {
+          model: Receipt,
+          as: 'receipts'
+        }
+      ]
+    });
+
+    res.json({
+      success: true,
+      message: 'Transaction updated successfully',
+      transaction: updatedTransaction
+    });
+  } catch (error) {
+    console.error('Update transaction error:', error);
+    res.status(500).json({ success: false, message: 'Failed to update transaction', error: error.message });
+  }
+};
+
 module.exports = {
   getTransactions,
   getTransaction,
   createTransaction,
+  updateTransaction,
   approveTransaction,
   rejectTransaction,
   bulkApprove,

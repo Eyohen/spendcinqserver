@@ -73,10 +73,10 @@ db.sequelize
   .authenticate()
   .then(() => {
     console.log(`✅ Database connection established successfully... ${process.env.NODE_ENV}`);
-    
-    // Sync database (using force in development - data will be reset on each restart)
-    // For production, use migrations instead
-    return db.sequelize.sync({ force: process.env.NODE_ENV === 'development' });
+
+    // Sync database without dropping tables (preserves data)
+    // Set force: true only if you need to reset the database completely
+    return db.sequelize.sync({ force: false });
   })
   .then(() => {
     console.log('✅ All models synchronized successfully');

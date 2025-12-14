@@ -32,6 +32,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'transactionId',
         as: 'reimbursement'
       });
+      Transaction.hasMany(models.GLTransaction, {
+        foreignKey: 'transactionId',
+        as: 'glTransactions'
+      });
     }
   }
 

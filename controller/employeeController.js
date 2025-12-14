@@ -270,11 +270,55 @@ const activateEmployee = async (req, res) => {
   }
 };
 
+// Get all departments for a company
+const getDepartments = async (req, res) => {
+  try {
+    const { companyId } = req.params;
+
+    const departments = await Department.findAll({
+      where: { companyId, isActive: true },
+      attributes: ['id', 'name', 'description'],
+      order: [['name', 'ASC']]
+    });
+
+    res.json({ success: true, departments });
+  } catch (error) {
+    console.error('Error fetching departments:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch departments', error: error.message });
+  }
+};
+
+// Create a new department
+const createDepartment = async (req, res) => {
+  try {
+    const { companyId, name, description, monthlyBudget } = req.body;
+
+    if (!companyId || !name) {
+      return res.status(400).json({ success: false, message: 'Company ID and department name are required' });
+    }
+
+    const department = await Department.create({
+      companyId,
+      name,
+      description: description || null,
+      monthlyBudget: monthlyBudget || 0,
+      isActive: true
+    });
+
+    res.status(201).json({ success: true, department });
+  } catch (error) {
+    console.error('Error creating department:', error);
+    res.status(500).json({ success: false, message: 'Failed to create department', error: error.message });
+  }
+};
+
 module.exports = {
   getEmployees,
   getEmployee,
   createEmployee,
   updateEmployee,
   deleteEmployee,
-  activateEmployee
+  activateEmployee,
+  getDepartments,
+  createDepartment
 };

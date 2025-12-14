@@ -11,6 +11,7 @@ router.use(verifyToken);
 router.get('/company/:companyId', transactionController.getTransactions);
 router.get('/:id', transactionController.getTransaction);
 router.post('/', transactionController.createTransaction);
+router.put('/:id', transactionController.updateTransaction);
 
 // Approval actions
 router.patch('/:id/approve', transactionController.approveTransaction);
